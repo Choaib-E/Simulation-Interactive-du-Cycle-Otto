@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cycle Otto — Simulation Interactive</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="fab-group">
+        <button class="fab" id="themeToggle">🌓 <span id="themeLabel">Thème</span></button>
+        <button class="fab" id="langToggle">🌐 <span id="langLabel">EN</span></button>
+    </div>
+
+    <header>
+        <div class="header-label" data-i18n="header_label">Thermodynamique — Moteur à Combustion Interne</div>
+        <h1>Cycle Otto</h1>
+        <p class="subtitle" data-i18n="subtitle">Simulation Interactive &amp; Analyse des Performances</p>
+    </header>
+
+    <div class="container">
+        <div class="grid-layout">
+
+            <!-- Diagramme P-V -->
+            <div class="panel">
+                <h2 class="panel-title" data-i18n="pv_title">📊 Diagramme P-V</h2>
+                <canvas id="pvCanvas"></canvas>
+                <div class="phase-badge">
+                    <div class="phase-dot"></div>
+                    <div>
+                        <div class="current-phase" id="currentPhase">…</div>
+                        <div class="phase-detail"  id="phaseDetail">…</div>
+                    </div>
+                </div>
+                <div class="button-group">
+                    <button class="btn btn-primary" id="animateBtn" data-i18n="btn_start">▶ Démarrer</button>
+                    <button class="btn btn-danger"  id="stopBtn"    data-i18n="btn_stop">⏹ Arrêter</button>
+                </div>
+            </div>
+
+            <!-- Paramètres -->
+            <div class="panel">
+                <h2 class="panel-title" data-i18n="params_title">⚙️ Paramètres du Cycle</h2>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <span class="control-label" data-i18n="param_r">Taux de compression (r)</span>
+                        <span class="control-value">r = <span id="crValue">8.0</span></span>
+                    </div>
+                    <input type="range" id="compressionRatio" min="4" max="12" step="0.5" value="8">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <span class="control-label" data-i18n="param_t1">Température initiale T₁</span>
+                        <span class="control-value"><span id="t1Value">300</span> K</span>
+                    </div>
+                    <input type="range" id="initialTemp" min="250" max="350" step="5" value="300">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <span class="control-label" data-i18n="param_p1">Pression initiale P₁</span>
+                        <span class="control-value"><span id="p1Value">100</span> kPa</span>
+                    </div>
+                    <input type="range" id="initialPressure" min="80" max="120" step="5" value="100">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <span class="control-label" data-i18n="param_gamma">Coefficient γ (gamma)</span>
+                        <span class="control-value">γ = <span id="gammaValue">1.40</span></span>
+                    </div>
+                    <input type="range" id="gamma" min="1.3" max="1.5" step="0.01" value="1.4">
+                </div>
+
+                <div class="control-group">
+                    <div class="control-header">
+                        <span class="control-label" data-i18n="param_q">Chaleur apportée Q</span>
+                        <span class="control-value"><span id="qValue">500</span> kJ</span>
+                    </div>
+                    <input type="range" id="heatInput" min="100" max="800" step="50" value="500">
+                </div>
+            </div>
+
+            <!-- Phases -->
+            <div class="panel">
+                <h2 class="panel-title" data-i18n="phases_title">🔄 Phases du Cycle</h2>
+                <div class="phase-list">
+                    <div class="phase-item">
+                        <span class="phase-number phase-n1">1→2</span>
+                        <div class="phase-info">
+                            <h4 data-i18n="ph1_name">Compression Adiabatique</h4>
+                            <p data-i18n="ph1_desc">Le piston comprime le mélange air-essence. Température et pression augmentent sans échange de chaleur (Q = 0).</p>
+                        </div>
+                    </div>
+                    <div class="phase-item">
+                        <span class="phase-number phase-n2">2→3</span>
+                        <div class="phase-info">
+                            <h4 data-i18n="ph2_name">Combustion Isochore</h4>
+                            <p data-i18n="ph2_desc">L'étincelle déclenche la combustion instantanée. La pression augmente fortement à volume constant.</p>
+                        </div>
+                    </div>
+                    <div class="phase-item">
+                        <span class="phase-number phase-n3">3→4</span>
+                        <div class="phase-info">
+                            <h4 data-i18n="ph3_name">Détente Adiabatique</h4>
+                            <p data-i18n="ph3_desc">Les gaz chauds se détendent en poussant le piston. Température et pression diminuent.</p>
+                        </div>
+                    </div>
+                    <div class="phase-item">
+                        <span class="phase-number phase-n4">4→1</span>
+                        <div class="phase-info">
+                            <h4 data-i18n="ph4_name">Échappement Isochore</h4>
+                            <p data-i18n="ph4_desc">Les gaz brûlés sont évacués. La pression chute à volume constant pour revenir à l'état initial.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performances -->
+            <div class="panel">
+                <h2 class="panel-title" data-i18n="perf_title">📈 Performances</h2>
+                <div class="results-grid">
+                    <div class="result-card">
+                        <div class="result-label" data-i18n="res_eff">Rendement thermique</div>
+                        <div class="result-value"><span id="efficiency">56.5</span></div>
+                        <div class="result-unit">%</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label" data-i18n="res_work">Travail net W</div>
+                        <div class="result-value"><span id="work">282.5</span></div>
+                        <div class="result-unit">kJ</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label" data-i18n="res_tmax">Température max</div>
+                        <div class="result-value"><span id="maxTemp">1689</span></div>
+                        <div class="result-unit">K</div>
+                    </div>
+                    <div class="result-card">
+                        <div class="result-label" data-i18n="res_pmax">Pression max</div>
+                        <div class="result-value"><span id="maxPressure">2774</span></div>
+                        <div class="result-unit">kPa</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Théorie -->
+            <div class="panel theory-section">
+                <h2 class="panel-title" data-i18n="theory_title">📚 Théorie du Cycle Otto</h2>
+                <div class="theory-grid">
+                    <div class="theory-card">
+                        <h3 data-i18n="th1_title">Principe de Fonctionnement</h3>
+                        <p data-i18n="th1_text">Le cycle Otto est le cycle thermodynamique théorique des moteurs à essence. Il se compose de quatre transformations : deux adiabatiques et deux isochores (à volume constant).</p>
+                    </div>
+                    <div class="theory-card">
+                        <h3 data-i18n="th2_title">Rendement Théorique</h3>
+                        <p data-i18n="th2_text">Le rendement dépend uniquement du taux de compression et du coefficient γ :</p>
+                        <div class="formula">η = 1 − (1/r)^(γ−1)</div>
+                        <p data-i18n="th2_text2">Plus le taux de compression est élevé, meilleur est le rendement.</p>
+                    </div>
+                    <div class="theory-card">
+                        <h3 data-i18n="th3_title">Applications Industrielles</h3>
+                        <p data-i18n="th3_text">Utilisé dans les moteurs à allumage commandé (essence), motos, automobiles et avions légers. Les taux de compression varient de 8:1 à 12:1 en pratique.</p>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <footer>
+        <div class="developer-card">
+            <div class="dev-title" data-i18n="dev_title">// Développeur du Projet</div>
+            <div class="dev-grid">
+                <div class="info-card">
+                    <div class="info-icon">👤</div>
+                    <div class="info-label" data-i18n="dev_name_label">Nom</div>
+                    <div class="info-value">EL HACHIMI CHOAIB</div>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">📧</div>
+                    <div class="info-label" data-i18n="dev_email_label">Email</div>
+                    <div class="info-value"><a href="mailto:choaib.elhachimi.6@gmail.com">choaib.elhachimi.6@gmail.com</a></div>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">📱</div>
+                    <div class="info-label" data-i18n="dev_phone_label">Téléphone</div>
+                    <div class="info-value"><a href="tel:+212661585625">+212 661-585625</a></div>
+                </div>
+                <div class="info-card">
+                    <div class="info-icon">💼</div>
+                    <div class="info-label">LinkedIn</div>
+                    <div class="info-value"><a href="https://www.linkedin.com/in/choaib-el-hachimi" target="_blank">Choaib EL HACHIMI</a></div>
+                </div>
+            </div>
+            <div class="copyright" data-i18n="copyright">© 2026 — Cycle Otto Simulation — Tous droits réservés</div>
+        </div>
+    </footer>
+    <script src="index.js"></script>
+</body>
+</html>
